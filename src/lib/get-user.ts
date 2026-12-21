@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { PI_COOKIE_NAME, verifyPiSession, PiSessionPayload } from "./pi-session";
+import { PI_TOKEN_COOKIE_NAME, verifyPiToken } from "./pi-token";
 import { getDb } from "@/db";
 import { allowedEmails } from "@/db/schema";
 import { eq } from "drizzle-orm";
@@ -12,13 +13,13 @@ export type AuthResult =
 
 export async function getUser(): Promise<AuthResult> {
   const jar = await cookies();
+  // Primero la sesión firmada por accounts (pi_token, clave pública); si no, la vieja pi_session (HMAC).
+  const firmada = jar.get(PI_TOKEN_COOKIE_NAME)?.value;
   const token = jar.get(PI_COOKIE_NAME)?.value;
-  if (!token) return { ok: false, reason: "no_cookie" };
+  if (!firmada && !token) return { ok: false, reason: "no_cookie" };
 
   const secret = process.env.PI_SESSION_SECRET;
-  if (!secret) return { ok: false, reason: "invalid_token" };
-
-  const payload = verifyPiSession(token, secret);
+  const payload = (verifyPiToken(firmada) as PiSessionPayload | null) ?? (secret && token ? verifyPiSession(token, secret) : null);
   if (!payload) return { ok: false, reason: "invalid_token" };
 
   const email = payload.email.toLowerCase();
