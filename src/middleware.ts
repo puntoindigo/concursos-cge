@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 
-const PI_COOKIE = "pi_session";
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -13,7 +12,7 @@ export function middleware(request: NextRequest) {
     !pathname.startsWith("/api/posts") &&
     !pathname.startsWith("/api/post/")
   ) {
-    if (!request.cookies.get(PI_COOKIE)?.value && !request.cookies.get("pi_token")?.value) {
+    if (!request.cookies.get("pi_token")?.value) {
       return NextResponse.json({ error: "unauthorized" }, { status: 401 });
     }
   }
