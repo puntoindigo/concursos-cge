@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { runBot } from '@/lib/bot'
-import { verifySmtp } from '@/lib/mailer'
+import { verifyMail } from '@/lib/send-mail'
 import { getUser } from '@/lib/get-user'
 import { notifyError } from '@/lib/error-notify'
 
@@ -9,7 +9,7 @@ export async function GET(req: NextRequest) {
   const action = req.nextUrl.searchParams.get('action')
 
   if (action === 'verify-smtp') {
-    const result = await verifySmtp()
+    const result = await verifyMail()
     return NextResponse.json(result)
   }
 
