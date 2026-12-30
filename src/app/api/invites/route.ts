@@ -4,7 +4,7 @@ import { allowedEmails } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { getUser } from "@/lib/get-user";
 import { notifyError } from "@/lib/error-notify";
-import nodemailer from "nodemailer";
+import { sendMail } from "@/lib/send-mail";
 
 const SUPERADMIN = "daeiman@gmail.com";
 const APP_URL = process.env.APP_URL ?? "https://concursos-cge.puntoindigo.com";
@@ -59,23 +59,15 @@ export async function POST(req: NextRequest) {
     // Send invitation email
     let emailSent = false;
     try {
-      const transport = nodemailer.createTransport({
-        host: process.env.SMTP_HOST!,
-        port: parseInt(process.env.SMTP_PORT ?? "587"),
-        secure: process.env.SMTP_SECURE === "true",
-        auth: { user: process.env.SMTP_USER!, pass: process.env.SMTP_PASS! },
-        tls: { rejectUnauthorized: false },
-      });
-
-      await transport.sendMail({
-        from: `"Monitor CGE" <${process.env.SMTP_USER}>`,
+      await sendMail({
+        fromName: "Monitor CGE",
         to: email,
         subject: "Invitación — Monitor de Concursos CGE (Entre Ríos)",
         html: buildInviteEmail(email, label, callerEmail, APP_URL),
       });
       emailSent = true;
     } catch (e) {
-      console.error("[invites] SMTP error:", e);
+      console.error("[invites] mail error:", e);
     }
 
     return NextResponse.json({ ok: true, emailSent }, { status: 201 });

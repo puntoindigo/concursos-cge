@@ -70,7 +70,9 @@ PLATA_INTERNAL_SECRET   # secret de la integración, seteado en Vercel
 DATABASE_URL            # Neon PostgreSQL (ecosistema compartido)
 PI_SESSION_SECRET       # compartido con accounts y todas las apps del ecosistema
 APP_URL                 # https://concursos-cge.puntoindigo.com
-SMTP_HOST / SMTP_PORT / SMTP_SECURE / SMTP_USER / SMTP_PASS   # envío de emails
+RESEND_API_KEY   # envío de emails (dominio puntoindigo.com verificado)
+EMAIL_FROM       # opcional; por defecto noresponder@puntoindigo.com
+EMAIL_USER / EMAIL_PASSWORD   # respaldo si falla Resend: puntoindigo3@gmail.com con contraseña de aplicación
 CRON_SECRET             # protege el endpoint GET /api/bot cuando lo llama Vercel Cron
 PLATA_INTERNAL_SECRET   # valida webhooks entrantes de Plata
 NEXT_PUBLIC_PLATA_URL   # opcional, default: https://plata.puntoindigo.com

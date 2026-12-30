@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import nodemailer from "nodemailer";
+import { sendMail } from "@/lib/send-mail";
 
 export async function POST(req: NextRequest) {
   const { email, name } = await req.json().catch(() => ({}));
@@ -12,16 +12,8 @@ export async function POST(req: NextRequest) {
   });
 
   try {
-    const transport = nodemailer.createTransport({
-      host: process.env.SMTP_HOST!,
-      port: parseInt(process.env.SMTP_PORT ?? "587"),
-      secure: process.env.SMTP_SECURE === "true",
-      auth: { user: process.env.SMTP_USER!, pass: process.env.SMTP_PASS! },
-      tls: { rejectUnauthorized: false },
-    });
-
-    await transport.sendMail({
-      from: `"Monitor CGE" <${process.env.SMTP_USER}>`,
+    await sendMail({
+      fromName: "Monitor CGE",
       to: "daeiman@gmail.com",
       subject: `🔔 Acceso a Monitor CGE — ${email}`,
       html: `
@@ -44,7 +36,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true });
   } catch (e) {
     // Notification failure is non-critical
-    console.error("[notify] SMTP error:", e);
+    console.error("[notify] mail error:", e);
     return NextResponse.json({ ok: false });
   }
 }

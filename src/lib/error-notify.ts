@@ -1,16 +1,6 @@
-import nodemailer from 'nodemailer'
+import { sendMail } from './send-mail'
 
 const ADMIN_EMAIL = 'daeiman@gmail.com'
-
-function buildTransport() {
-  return nodemailer.createTransport({
-    host: process.env.SMTP_HOST!,
-    port: parseInt(process.env.SMTP_PORT ?? '587'),
-    secure: process.env.SMTP_SECURE === 'true',
-    auth: { user: process.env.SMTP_USER!, pass: process.env.SMTP_PASS! },
-    tls: { rejectUnauthorized: false },
-  })
-}
 
 export async function notifyError(opts: {
   endpoint: string
@@ -39,9 +29,8 @@ export async function notifyError(opts: {
          </tr>`
       : ''
 
-    const transport = buildTransport()
-    await transport.sendMail({
-      from: `"Monitor CGE – Errores" <${process.env.SMTP_USER}>`,
+    await sendMail({
+      fromName: 'Monitor CGE – Errores',
       to: ADMIN_EMAIL,
       subject: `[ERROR] concursos-cge · ${endpoint}`,
       html: `

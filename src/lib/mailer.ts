@@ -1,20 +1,7 @@
-import nodemailer from 'nodemailer'
+import { sendMail } from './send-mail'
 import { WpPost } from './fetcher'
 import { buildEmailHtml } from './email-template'
 import { CATEGORY_NAME } from './categories'
-
-function buildTransport() {
-  return nodemailer.createTransport({
-    host: process.env.SMTP_HOST!,
-    port: parseInt(process.env.SMTP_PORT ?? '587'),
-    secure: process.env.SMTP_SECURE === 'true',
-    auth: {
-      user: process.env.SMTP_USER!,
-      pass: process.env.SMTP_PASS!,
-    },
-    tls: { rejectUnauthorized: false },
-  })
-}
 
 export async function sendConcursosEmail(
   posts: WpPost[],
@@ -31,21 +18,10 @@ export async function sendConcursosEmail(
   const count = posts.length
   const subject = `🎓 ${count} nuevo${count !== 1 ? 's' : ''} concurso${count !== 1 ? 's' : ''} — CGE Entre Ríos`
 
-  const transport = buildTransport()
-  await transport.sendMail({
-    from: `"Monitor CGE" <${process.env.SMTP_USER}>`,
+  await sendMail({
+    fromName: 'Monitor CGE',
     to,
     subject,
     html: buildEmailHtml(posts, filterSummary),
   })
-}
-
-export async function verifySmtp(): Promise<{ ok: boolean; error?: string }> {
-  try {
-    const transport = buildTransport()
-    await transport.verify()
-    return { ok: true }
-  } catch (e) {
-    return { ok: false, error: String(e) }
-  }
 }
